@@ -57,12 +57,17 @@ class Parser
             $c = curl_init();
             curl_setopt($c, CURLOPT_URL, $resource);
             curl_setopt($c, CURLOPT_RETURNTRANSFER, true);
+            // a server that never answers must not hang a scheduled sync
+            curl_setopt($c, CURLOPT_CONNECTTIMEOUT, 15);
+            curl_setopt($c, CURLOPT_TIMEOUT, 60);
             if ( !ini_get('safe_mode') && !ini_get('open_basedir') ) {
                 curl_setopt($c, CURLOPT_FOLLOWLOCATION, true);
             }
-            $content = curl_exec($c);
+            // curl_exec returns false on failure, and there is no content type
+            // unless the server sent one; the string functions need strings
+            $content = (string) curl_exec($c);
 
-            $ct = curl_getinfo($c, CURLINFO_CONTENT_TYPE);
+            $ct = (string) curl_getinfo($c, CURLINFO_CONTENT_TYPE);
             $enc = preg_replace('/^.*charset=([-a-zA-Z0-9]+).*$/', '$1', $ct);
             if ( $ct != '' && strtolower(str_replace('-','', $enc)) != 'utf8' ) {
                 // Well, the encoding says it ain't utf-8
@@ -74,7 +79,10 @@ class Parser
         }
 
         if (!$is_utf8) {
-            $content = utf8_encode($content);
+            // utf8_encode is deprecated since PHP 8.2
+            $content = function_exists('mb_convert_encoding')
+                ? mb_convert_encoding($content, 'UTF-8', 'ISO-8859-1')
+                : utf8_encode($content);
         }
 
         return $content;
@@ -91,7 +99,7 @@ class Parser
         $content = explode("\n", $content);
         for ( $i=0; $i < count($content); $i++) {
             $line = rtrim($content[$i]);
-            while ( isset($content[$i+1]) && strlen($content[$i+1]) > 0 && ($content[$i+1]{0} == ' ' || $content[$i+1]{0} == "\t" )) {
+            while ( isset($content[$i+1]) && strlen($content[$i+1]) > 0 && ($content[$i+1][0] == ' ' || $content[$i+1][0] == "\t" )) {
                 $line .= rtrim(substr($content[++$i],1));
             }
             $data[] = $line;
@@ -126,7 +134,7 @@ class Parser
                 $section = end($sections);
 
                 if ( array_search($removed, $main_sections) !== false ) {
-                    self::StoreSection( $removed, $current_data[$removed], $ical);
+                    self::StoreSection( $removed, isset($current_data[$removed]) ? $current_data[$removed] : array(), $ical);
                     $current_data[$removed] = array();
                 }
             } else {

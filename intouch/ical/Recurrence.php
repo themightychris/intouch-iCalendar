@@ -73,7 +73,12 @@ class Recurrence
         //loop through the properties in the line and set their associated
         //member variables
         foreach ($recurProperties as $property) {
-            $nameAndValue = explode('=', $property);
+            if (strpos($property, '=') === false) {
+                // tolerate a trailing ';'
+                continue;
+            }
+
+            $nameAndValue = explode('=', $property, 2);
 
             //need the lower-case name for setting the member variable
             $propertyName = strtolower($nameAndValue[0]);
@@ -83,7 +88,9 @@ class Recurrence
             if (in_array($propertyName, $this->listProperties)) {
                 $propertyValue = explode(',', $propertyValue);
             }
-            $this->$propertyName = $propertyValue;
+            if (property_exists($this, $propertyName)) {
+                $this->$propertyName = $propertyValue;
+            }
         }
     }
 

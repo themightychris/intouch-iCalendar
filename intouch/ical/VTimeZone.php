@@ -2,6 +2,9 @@
 
 namespace intouch\ical;
 
+use \DateTime;
+use \DateTimeZone;
+
 /**
  * The wrapper for vtimezones. Stores the timezone-id and the setup for
  * daylight savings and standard time.
@@ -22,9 +25,10 @@ class VTimeZone
      */
     public function __construct( $data )
     {
-        $this->tzid = $data['tzid'];
-        $this->daylight = $data['daylight'];
-        $this->standard = $data['standard'];
+        $this->tzid = isset($data['tzid']) ? $data['tzid'] : null;
+        // zones without daylight saving only have a standard section
+        $this->daylight = isset($data['daylight']) ? $data['daylight'] : null;
+        $this->standard = isset($data['standard']) ? $data['standard'] : null;
     }
 
     /**
@@ -77,7 +81,8 @@ class VTimeZone
 
             //PHP >= 5.2
             $tz = new DateTimeZone( $this->tzid );
-            $date = new DateTime("@$ts", $tz);
+            $date = new DateTime("@$ts");
+            $date->setTimezone($tz); // the constructor ignores a zone given with @timestamp
 
             return ($date->format('I') == 1) ? 'daylight' : 'standard';
 

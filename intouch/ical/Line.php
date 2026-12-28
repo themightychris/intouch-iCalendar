@@ -3,6 +3,7 @@
 namespace intouch\ical;
 
 use \ArrayAccess;
+use \ArrayIterator;
 use \Countable;
 use \IteratorAggregate;
 
@@ -42,7 +43,7 @@ class Line implements ArrayAccess, Countable, IteratorAggregate
 
         $params = array();
         foreach ($idents AS $v) {
-            list($k, $v) = explode('=', $v);
+            list($k, $v) = array_pad(explode('=', $v, 2), 2, '');
             $params[ strtolower($k) ] = $v;
         }
 
@@ -126,6 +127,7 @@ class Line implements ArrayAccess, Countable, IteratorAggregate
     /**
      * @see ArrayAccess.offsetExists
      */
+    #[\ReturnTypeWillChange]
     public function offsetExists( $param )
     {
         return isset($this->params[ strtolower($param) ]);
@@ -134,6 +136,7 @@ class Line implements ArrayAccess, Countable, IteratorAggregate
     /**
      * @see ArrayAccess.offsetGet
      */
+    #[\ReturnTypeWillChange]
     public function offsetGet( $param )
     {
         $index = strtolower($param);
@@ -146,6 +149,7 @@ class Line implements ArrayAccess, Countable, IteratorAggregate
      * Disabled ArrayAccess requirement
      * @see ArrayAccess.offsetSet
      */
+    #[\ReturnTypeWillChange]
     public function offsetSet( $param, $val )
     {
         return false;
@@ -155,6 +159,7 @@ class Line implements ArrayAccess, Countable, IteratorAggregate
      * Disabled ArrayAccess requirement
      * @see ArrayAccess.offsetUnset
      */
+    #[\ReturnTypeWillChange]
     public function offsetUnset( $param )
     {
         return false;
@@ -172,6 +177,7 @@ class Line implements ArrayAccess, Countable, IteratorAggregate
     /**
      * @see Countable.count
      */
+    #[\ReturnTypeWillChange]
     public function count()
     {
         return count($this->params);
@@ -180,6 +186,7 @@ class Line implements ArrayAccess, Countable, IteratorAggregate
     /**
      * @see IteratorAggregate.getIterator
      */
+    #[\ReturnTypeWillChange]
     public function getIterator()
     {
         return new ArrayIterator($this->params);
