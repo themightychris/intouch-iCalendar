@@ -40,6 +40,9 @@ class VEvent
 
     public $data;
 
+    protected $tzid;
+    protected $previous_tz;
+
     /**
      * Constructs a new intouch\ical\VEvent. Needs the iCal
      * supplied so it can query for timezones.
@@ -142,7 +145,7 @@ class VEvent
     {
         if (! isset($this->freq)) {
             if ( isset($this->recurrence) ) {
-                $this->freq = new Freq($this->recurrence->rrule, $this->start, $this->excluded, $this->added);
+                $this->freq = new Freq($this->recurrence->rrule, $this->start, (array) $this->excluded, (array) $this->added);
             }
         }
 

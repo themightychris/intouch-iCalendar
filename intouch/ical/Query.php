@@ -2,6 +2,8 @@
 
 namespace intouch\ical;
 
+use \Exception;
+
 /**
  *
  * A collection of functions to query the events in a calendar.
@@ -85,7 +87,9 @@ class Query
             throw new Exception('intouch\ical\Query::Sort called with invalid input!');
         }
 
-        $cmp = create_function('$a, $b', 'return strcmp($a->getProperty("' . $column . '"), $b->getProperty("' . $column . '"));');
+        $cmp = function ($a, $b) use ($column) {
+            return strcmp((string) $a->getProperty($column), (string) $b->getProperty($column));
+        };
         usort($ical, $cmp);
 
         return $ical;

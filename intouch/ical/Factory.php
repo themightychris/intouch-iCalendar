@@ -2,6 +2,8 @@
 
 namespace intouch\ical;
 
+use \ArrayObject;
+
 /**
  * A simple Factory for converting a section/data pair into the
  * corrosponding block-object. If the section isn't known a simple

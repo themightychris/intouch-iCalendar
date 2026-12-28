@@ -2,6 +2,7 @@
 
 namespace intouch\ical;
 
+use \ArrayIterator;
 use \IteratorAggregate;
 
 /**
@@ -56,6 +57,7 @@ class VCalendar implements IteratorAggregate
     /**
      * @see IteratorAggregate.getIterator()
      */
+    #[\ReturnTypeWillChange]
     public function getIterator()
     {
         return new ArrayIterator($this->data);

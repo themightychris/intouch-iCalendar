@@ -36,7 +36,7 @@ class iCal
     public $information; //VCalendar
     public $timezones;   //VTimeZone
 
-    protected $events; //VEvent[]
+    protected $events = array(); //VEvent[]
 
     /**
      * Constructs a new iCalReader. You can supply the url now, or later using setUrl

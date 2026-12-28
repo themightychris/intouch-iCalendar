@@ -54,7 +54,11 @@ class Freq
 
         $rules = array();
         foreach ( explode(';', $rule) AS $v) {
-            list($k, $v) = explode('=', $v);
+            if (strpos($v, '=') === false) {
+                // tolerate a trailing ';'
+                continue;
+            }
+            list($k, $v) = explode('=', $v, 2);
             $this->rules[ strtolower($k) ] = $v;
         }
 
@@ -114,6 +118,7 @@ class Freq
     {
         if (empty($this->cache)) {
             //build cache
+            $cache = array();
             $next = $this->firstOccurrence();
             while ($next) {
                 $cache[] = $next;
@@ -394,7 +399,7 @@ class Freq
      */
     private function ruleByday($rule, $t)
     {
-        $dir = ($rule{0} == '-') ? -1 : 1;
+        $dir = ($rule[0] == '-') ? -1 : 1;
         $dir_t = ($dir == 1) ? 'next' : 'last';
 
         $d = $this->weekdays[substr($rule,-2)];
@@ -465,7 +470,7 @@ class Freq
     private function ruleByyearday($rule, $t)
     {
         if ($rule < 0) {
-            $_t = $this->findEndOfPeriod();
+            $_t = $this->findEndOfPeriod($t);
             $d = '-';
         } else {
             $_t = $this->truncateToPeriod($t, $this->freq);
@@ -479,7 +484,7 @@ class Freq
     private function ruleByweekno($rule, $t)
     {
         if ($rule < 0) {
-            $_t = $this->findEndOfPeriod();
+            $_t = $this->findEndOfPeriod($t);
             $d = '-';
         } else {
             $_t = $this->truncateToPeriod($t, $this->freq);
